@@ -48,38 +48,56 @@ const oldExportData=exportData;exportData=function(){let blob=new Blob([JSON.str
 const oldImportData=importData;importData=function(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result),arr=Array.isArray(d)?d:d.books;if(!Array.isArray(arr))throw Error();if(confirm('現在の読書データをバックアップ内容で置き換えますか？')){books=arr;if(d.extra)extra=d.extra;localStorage.setItem(KEY,JSON.stringify(books));saveExtra();renderAll();alert('復元しました')}}catch(_){alert('ファイルを読み込めませんでした')}e.target.value=''};r.readAsText(f)};
 
 
-// v2.1: resilient bibliographic search with Google Books + Open Library fallback
-async function fetchJsonWithTimeout(url, ms=12000){
+// v2.2: detailed bibliographic search diagnostics and resilient provider fallback
+async function fetchJsonWithTimeout(url, ms=12000, provider='検索サービス'){
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),ms);
-  try{const response=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);return await response.json();}
-  finally{clearTimeout(timer);}
+  try{
+    let response;
+    try{response=await fetch(url,{signal:controller.signal,cache:'no-store'});}
+    catch(e){if(e.name==='AbortError')throw new Error(provider+': タイムアウト（12秒）');throw new Error(provider+': 通信エラー（'+(e.message||'接続またはCORS制限')+'）');}
+    if(!response.ok)throw new Error(provider+': HTTP '+response.status+(response.status===429?'（アクセス制限）':response.status===403?'（アクセス拒否）':response.status===404?'（URLまたはデータなし）':''));
+    try{return await response.json();}catch(e){throw new Error(provider+': JSON形式の応答を読み取れません');}
+  }finally{clearTimeout(timer);}
 }
 function mapGoogleBook(x){const v=x.volumeInfo||{};return{title:v.title||'',authors:(v.authors||[]).join('、'),pageCount:v.pageCount||'',categories:v.categories||[],thumbnail:(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace(/^http:/,'https:'),isbn:(v.industryIdentifiers||[]).find(z=>z.type==='ISBN_13')?.identifier||(v.industryIdentifiers||[])[0]?.identifier||''};}
 function mapOpenLibraryBook(x){return{title:x.title||'',authors:(x.author_name||[]).join('、'),pageCount:x.number_of_pages_median||'',categories:x.subject||[],thumbnail:x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-M.jpg?default=false':'',isbn:(x.isbn||[]).find(v=>String(v).length===13)||(x.isbn||[])[0]||''};}
 async function googleBooks(query){
   const url='https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(query)+'&maxResults=8&printType=books';
-  const data=await fetchJsonWithTimeout(url);return(data.items||[]).map(mapGoogleBook).filter(x=>x.title);
+  const data=await fetchJsonWithTimeout(url,12000,'Google Books');return(data.items||[]).map(mapGoogleBook).filter(x=>x.title);
 }
 async function openLibraryBooks(query,isbnMode=false){
   const params=isbnMode?'isbn='+encodeURIComponent(query):'q='+encodeURIComponent(query);
-  const data=await fetchJsonWithTimeout('https://openlibrary.org/search.json?'+params+'&limit=8');
+  const data=await fetchJsonWithTimeout('https://openlibrary.org/search.json?'+params+'&limit=8',12000,'Open Library Search');
   return(data.docs||[]).map(mapOpenLibraryBook).filter(x=>x.title);
+}
+function showSearchDiagnostics(errors,reachable=0){
+  const detail=errors.length?errors.join(' / '):'各データベースから書誌情報が返りませんでした。';
+  lookupMessage((reachable?'一部のサービスには接続できましたが、書誌情報を取得できませんでした。':'検索サービスに接続できませんでした。')+' 詳細：'+detail+'。');
 }
 async function searchBooks(){
   const q=document.getElementById('bookSearchQuery').value.trim();if(!q){lookupMessage('タイトルまたは著者名を入力してください。');return;}
-  lookupMessage('Google Booksで検索しています…');
-  try{let items=[];let firstError='';try{items=await googleBooks(q)}catch(e){firstError=e.name==='AbortError'?'Google Booksの応答がタイムアウトしました。':e.message;}
-    if(!items.length){lookupMessage('別の書誌データベースで検索しています…');try{items=await openLibraryBooks(q)}catch(e){if(!firstError)firstError=e.name==='AbortError'?'Open Libraryの応答がタイムアウトしました。':e.message;}}
-    if(items.length)showLookupResults(items);else if(firstError)lookupMessage('検索サービスに接続できませんでした。通信環境を確認して、時間をおいて再度お試しください。（'+firstError+'）');else showLookupResults([]);
-  }catch(e){lookupMessage('検索に失敗しました。通信環境を確認して再度お試しください。');}
+  lookupMessage('Open Libraryで検索しています…');let items=[],errors=[],reachable=0;
+  try{items=await openLibraryBooks(q);reachable++;}catch(e){errors.push(e.message);}
+  if(items.length){showLookupResults(items);return;}
+  lookupMessage('Google Booksでも検索しています…');
+  try{items=await googleBooks(q);reachable++;}catch(e){errors.push(e.message);}
+  if(items.length)showLookupResults(items);
+  else if(reachable&&!errors.length)showLookupResults([]);
+  else showSearchDiagnostics(errors,reachable);
 }
 async function lookupISBN(code){
   const isbn=String(code).replace(/[^0-9X]/gi,'');if(isbn.length!==13&&isbn.length!==10){lookupMessage('ISBNを読み取れませんでした。もう一度試してください。');return;}
-  stopScanner();document.getElementById('scannerWrap').classList.add('hidden');lookupMessage('ISBNから書誌情報を検索しています…');let items=[],errors=[];
-  try{items=await googleBooks('isbn:'+isbn)}catch(e){errors.push('Google Books');}
-  if(!items.length){try{items=await openLibraryBooks(isbn,true)}catch(e){errors.push('Open Library');}}
-  if(!items.length){try{let d=await fetchJsonWithTimeout('https://openlibrary.org/api/books?bibkeys=ISBN:'+encodeURIComponent(isbn)+'&format=json&jscmd=data');let v=d['ISBN:'+isbn];if(v){items=[{title:v.title||'',authors:(v.authors||[]).map(a=>a.name).join('、'),pageCount:v.number_of_pages||'',categories:(v.subjects||[]).map(x=>x.name||x),thumbnail:v.cover?.medium||v.cover?.small||'',isbn}];}}catch(e){errors.push('Open Library ISBN');}}
-  if(items.length)showLookupResults(items);else if(errors.length)lookupMessage('ISBNは読み取れましたが、書誌データベースに接続できませんでした。通信環境を確認して再度お試しください。');else showLookupResults([]);
+  stopScanner();document.getElementById('scannerWrap').classList.add('hidden');lookupMessage('ISBNから書誌情報を検索しています…');let items=[],errors=[],reachable=0;
+  // Open Library's ISBN endpoint is tried first; it can return a direct book record.
+  try{
+    const key='ISBN:'+isbn;const data=await fetchJsonWithTimeout('https://openlibrary.org/api/books?bibkeys='+encodeURIComponent(key)+'&format=json&jscmd=data',12000,'Open Library ISBN');reachable++;
+    const v=data[key];if(v){items=[{title:v.title||'',authors:(v.authors||[]).map(a=>a.name).join('、'),pageCount:v.number_of_pages||'',categories:(v.subjects||[]).map(x=>x.name||x),thumbnail:v.cover?.medium||v.cover?.small||'',isbn}];}
+  }catch(e){errors.push(e.message);}
+  if(!items.length){try{items=await openLibraryBooks(isbn,true);reachable++;}catch(e){errors.push(e.message);}}
+  if(!items.length){try{items=await googleBooks('isbn:'+isbn);reachable++;}catch(e){errors.push(e.message);}}
+  if(items.length)showLookupResults(items);
+  else if(reachable&&!errors.length)showLookupResults([]);
+  else showSearchDiagnostics(errors,reachable);
 }
 
 // v2.1 reading timer. Session state survives page reloads and is included in JSON backup.
