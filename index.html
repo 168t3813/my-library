@@ -85,19 +85,41 @@ async function searchBooks(){
   else if(reachable&&!errors.length)showLookupResults([]);
   else showSearchDiagnostics(errors,reachable);
 }
+// openBD: ISBNベースの国内書誌検索。APIの収録範囲は変更されているため、未収録なら他サービスへフォールバック。
+async function openBdISBN(isbn){
+  const url='https://api.openbd.jp/v1/get?isbn='+encodeURIComponent(isbn);
+  const payload=await fetchJsonWithTimeout(url,12000,'openBD');
+  const record=Array.isArray(payload)?payload[0]:payload;
+  if(!record)return [];
+  const summary=record.summary||{};
+  const onix=record.onix||{};
+  const detail=onix.DescriptiveDetail||{};
+  const titleElement=detail.TitleDetail?.TitleElement||{};
+  const title=titleElement.TitleText?.content||summary.title||'';
+  const contributors=Array.isArray(detail.Contributor)?detail.Contributor.map(c=>c.PersonName?.content||'').filter(Boolean):[];
+  const authors=contributors.join('、')||summary.author||'';
+  const extent=Array.isArray(detail.Extent)?detail.Extent.find(x=>String(x.ExtentType)==='11'&&String(x.ExtentUnit)==='03'):null;
+  const pageCount=extent?.ExtentValue||'';
+  const categories=Array.isArray(detail.Subject)?detail.Subject.map(x=>x.SubjectHeadingText||'').filter(Boolean):[];
+  let thumbnail=summary.cover||'';
+  if(!thumbnail){
+    const resources=record.onix?.CollateralDetail?.SupportingResource||[];
+    for(const resource of resources){const versions=resource.ResourceVersion||[];const link=versions.find(v=>v.ResourceLink)?.ResourceLink;if(link){thumbnail=link;break;}}
+  }
+  return title?[{title,authors,pageCount,categories,thumbnail,isbn:summary.isbn||onix.RecordReference||isbn}]:[];
+}
 async function lookupISBN(code){
   const isbn=String(code).replace(/[^0-9X]/gi,'');if(isbn.length!==13&&isbn.length!==10){lookupMessage('ISBNを読み取れませんでした。もう一度試してください。');return;}
-  stopScanner();document.getElementById('scannerWrap').classList.add('hidden');lookupMessage('ISBNから書誌情報を検索しています…');let items=[],errors=[],reachable=0;
-  // Open Library's ISBN endpoint is tried first; it can return a direct book record.
-  try{
-    const key='ISBN:'+isbn;const data=await fetchJsonWithTimeout('https://openlibrary.org/api/books?bibkeys='+encodeURIComponent(key)+'&format=json&jscmd=data',12000,'Open Library ISBN');reachable++;
-    const v=data[key];if(v){items=[{title:v.title||'',authors:(v.authors||[]).map(a=>a.name).join('、'),pageCount:v.number_of_pages||'',categories:(v.subjects||[]).map(x=>x.name||x),thumbnail:v.cover?.medium||v.cover?.small||'',isbn}];}
-  }catch(e){errors.push(e.message);}
-  if(!items.length){try{items=await openLibraryBooks(isbn,true);reachable++;}catch(e){errors.push(e.message);}}
-  if(!items.length){try{items=await googleBooks('isbn:'+isbn);reachable++;}catch(e){errors.push(e.message);}}
-  if(items.length)showLookupResults(items);
-  else if(reachable&&!errors.length)showLookupResults([]);
-  else showSearchDiagnostics(errors,reachable);
+  stopScanner();document.getElementById('scannerWrap').classList.add('hidden');let items=[],errors=[],reachable=0;
+  const providers=[['openBD',()=>openBdISBN(isbn)],['Open Library ISBN',async()=>{const key='ISBN:'+isbn;const data=await fetchJsonWithTimeout('https://openlibrary.org/api/books?bibkeys='+encodeURIComponent(key)+'&format=json&jscmd=data',12000,'Open Library ISBN');const v=data[key];return v?[{title:v.title||'',authors:(v.authors||[]).map(a=>a.name).join('、'),pageCount:v.number_of_pages||'',categories:(v.subjects||[]).map(x=>x.name||x),thumbnail:v.cover?.medium||v.cover?.small||'',isbn}]:[];}],['Open Library Search',()=>openLibraryBooks(isbn,true)],['Google Books',()=>googleBooks('isbn:'+isbn)]];
+  for(const [name,fn] of providers){
+    lookupMessage(name+'でISBN '+isbn+' を検索しています…');
+    try{items=await fn();reachable++;if(items.length)break;}
+    catch(e){errors.push(e.message||name+'でエラーが発生しました');}
+  }
+  if(items.length){showLookupResults(items);return;}
+  if(reachable&&!errors.length){showLookupResults([]);return;}
+  showSearchDiagnostics(errors,reachable);
 }
 
 // v2.1 reading timer. Session state survives page reloads and is included in JSON backup.
