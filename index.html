@@ -16,7 +16,7 @@
 <section id="knowledgeView" class="hidden"><div class="sectionhead"><h2>知識ノート・引用</h2></div><div class="panel"><form class="inlineform" onsubmit="addNote(event)"><select id="noteBook" required></select><select id="noteType"><option>引用</option><option>要約</option><option>考察</option><option>疑問</option></select><input id="notePage" placeholder="ページ番号（任意）"><input id="noteTags" placeholder="タグ（カンマ区切り）"><textarea id="noteText" required placeholder="引用・学んだこと・自分の考え"></textarea><button class="btn">ノートを保存</button></form></div><input id="noteSearch" class="search" placeholder="ノート・タグ・本で検索" oninput="renderNotes()"><div id="notesList"></div></section>
 <section id="goalsView" class="hidden"><div class="sectionhead"><h2>目標・読書計画</h2></div><div class="panel"><form class="inlineform" onsubmit="saveGoals(event)"><label>年間読了目標（冊）</label><input id="goalYear" type="number" min="1" value="24"><label>月間読了目標（冊）</label><input id="goalMonth" type="number" min="1" value="2"><button class="btn">目標を保存</button></form><div id="goalProgress" style="margin-top:15px"></div></div><div class="sectionhead"><h2>読みたい本リスト</h2></div><div class="panel"><form class="inlineform" onsubmit="addWishlist(event)"><input id="wishTitle" required placeholder="読みたい本のタイトル"><input id="wishAuthor" placeholder="著者"><input id="wishReason" placeholder="読みたい理由・きっかけ"><button class="btn">リストに追加</button></form></div><div id="wishlist"></div></section>
 <section id="diaryView" class="hidden"><div class="sectionhead"><h2>読書日記・思考の変化</h2></div><div class="panel"><form class="inlineform" onsubmit="addDiary(event)"><input id="diaryDate" type="date" required><select id="diaryBook"><option value="">本を選択（任意）</option></select><textarea id="diaryBefore" placeholder="読む前の考え・疑問"></textarea><textarea id="diaryAfter" placeholder="読んだ後の考え・変化"></textarea><textarea id="diaryMemo" required placeholder="今日の読書日記"></textarea><button class="btn">日記を保存</button></form></div><div id="diaryList"></div></section>
-<section id="settingsView" class="hidden"><div class="sectionhead"><h2>設定・バックアップ</h2></div><div class="panel"><h3 style="margin-top:0">データの保存</h3><p class="notice">読書データはこのブラウザ内に保存されます。Safariの履歴・Webサイトデータを消去すると失われる場合があります。定期的にバックアップしてください。</p><div class="actions"><button class="btn" onclick="exportData()">JSONでバックアップ</button><button class="btn light" onclick="document.getElementById('importFile').click()">バックアップを復元</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div><div class="panel"><h3 style="margin-top:0">ジャンル</h3><p class="notice">ジャンルは本の登録時に自由に入力できます。</p></div><div class="panel"><h3 style="margin-top:0">My Libraryについて</h3><p class="notice">読書データはこの端末内に保存します。表紙画像の表示と書誌検索には外部サービスへの通信が必要です。</p><div class="small">Version 2.4</div></div></section>
+<section id="settingsView" class="hidden"><div class="sectionhead"><h2>設定・バックアップ</h2></div><div class="panel"><h3 style="margin-top:0">データの保存</h3><p class="notice">読書データはこのブラウザ内に保存されます。Safariの履歴・Webサイトデータを消去すると失われる場合があります。定期的にバックアップしてください。</p><div class="actions"><button class="btn" onclick="exportData()">JSONでバックアップ</button><button class="btn light" onclick="document.getElementById('importFile').click()">バックアップを復元</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div><div class="panel"><h3 style="margin-top:0">ジャンル</h3><p class="notice">ジャンルは本の登録時に自由に入力できます。</p></div><div class="panel"><h3 style="margin-top:0">My Libraryについて</h3><p class="notice">読書データはこの端末内に保存します。表紙画像の表示と書誌検索には外部サービスへの通信が必要です。</p><div class="small">Version 2.5</div></div></section>
 </main>
 <nav class="tabs"><button class="tab active" data-view="home"><strong>⌂</strong>ホーム</button><button class="tab" data-view="books"><strong>▤</strong>本棚</button><button class="tab" data-view="calendar"><strong>▦</strong>記録</button><button class="tab" data-view="knowledge"><strong>✎</strong>ノート</button><button class="tab" data-view="diary"><strong>❧</strong>日記</button><button class="tab" data-view="goals"><strong>◎</strong>目標</button><button class="tab" data-view="analysis"><strong>▥</strong>分析</button><button class="tab" data-view="settings"><strong>⚙</strong>設定</button></nav>
 <div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="formTitle">本を登録</h2><button class="x" onclick="closeForm()">×</button></div><form id="bookForm"><input type="hidden" id="bookId"><div class="lookupbox" id="lookupBox"><b style="font-size:13px">本の情報を自動入力</b><div class="lookup-actions" style="margin-top:9px"><button class="btn" type="button" onclick="startScanner()">▣ バーコードで読み取る</button><button class="btn light" type="button" onclick="toggleTitleSearch()">タイトルで検索</button></div><div id="scannerWrap" class="hidden"><div id="reader" class="scanner"></div><div class="field" style="margin-top:10px"><label>読み取れない場合はISBNを手入力</label><input id="manualIsbn" inputmode="numeric" autocomplete="off" placeholder="978から始まる13桁の番号"></div><div class="lookup-actions"><button class="btn" type="button" onclick="lookupISBN(document.getElementById('manualIsbn').value)">このISBNで検索</button><button class="btn light" type="button" onclick="stopScanner()">カメラを閉じる</button></div></div><div id="titleSearchWrap" class="hidden"><div class="field"><label>本のタイトル・著者</label><input id="bookSearchQuery" placeholder="例：ニコマコス倫理学" onkeydown="if(event.key==='Enter'){event.preventDefault();searchBooks()}"></div><button class="btn" type="button" onclick="searchBooks()">検索する</button></div><div id="lookupMessage" class="scanner-note">バーコードまたはタイトル検索で書誌情報と表紙を取得します。内容を確認してから登録できます。</div><div id="lookupResults" class="lookup-results"></div></div><div class="field"><label>タイトル *</label><input id="title" required placeholder="本のタイトル"></div><div class="field"><label>著者</label><input id="author" placeholder="例：ショーペンハウアー"></div><div class="field"><label>訳者</label><input id="translator" placeholder="訳書の場合"></div><div class="field"><label>ISBN</label><input id="isbn" inputmode="numeric" placeholder="978..."></div><div class="field"><label>表紙画像URL</label><input id="cover" type="url" placeholder="https://..."></div><div class="two"><div class="field"><label>ジャンル</label><input id="genre" list="genres" placeholder="例：哲学"><datalist id="genres"><option>哲学</option><option>物理学</option><option>天文学</option><option>数学</option><option>工学</option><option>化学</option><option>生物学</option><option>歴史</option><option>経済学</option><option>心理学</option><option>社会学</option><option>文学</option><option>その他</option></datalist></div><div class="field"><label>ステータス</label><select id="status"><option>積読</option><option>読書中</option><option>読了</option><option>中断</option></select></div></div><div class="two"><div class="field"><label>総ページ数</label><input id="pages" type="number" min="0" placeholder="例：320"></div><div class="field"><label>読んだページ数</label><input id="readPages" type="number" min="0" placeholder="例：120"></div></div><div class="two"><div class="field"><label>読み始めた日</label><input id="startDate" type="date"></div><div class="field"><label>読み終えた日</label><input id="endDate" type="date"></div></div><div class="field"><label>評価</label><select id="rating"><option value="0">未評価</option><option value="1">★☆☆☆☆</option><option value="2">★★☆☆☆</option><option value="3">★★★☆☆</option><option value="4">★★★★☆</option><option value="5">★★★★★</option></select></div><div class="field"><label>感想・メモ</label><textarea id="memo" placeholder="印象に残ったこと、考えたことなど"></textarea></div><div class="field"><label>心に残った引用</label><textarea id="quote" placeholder="ページ数も一緒に記録しておくと便利"></textarea></div><div class="actions"><button class="btn" type="submit">保存する</button><button id="deleteBtn" class="btn danger hidden" type="button" onclick="deleteBook()">削除</button><button class="btn light" type="button" onclick="closeForm()">キャンセル</button></div></form></div></div>
@@ -118,7 +118,7 @@ function showLookupResults(items){
   el.innerHTML=items.map((b,i)=>{
     const cover=b.thumbnail||knownPublisherCover(b.isbn)||coverFallbackUrl(b.isbn);
     return `<button type="button" class="lookup-item" onclick="chooseLookupResult(${i})">${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<span class=\\"book-icon\\">📖</span>')">`:'<div style="width:48px;height:68px;background:#eee8dc;border-radius:4px;display:grid;place-items:center">📖</div>'}
-    <span><b>${esc(b.title)}</b><small>${esc(splitContributorNames(b.authors).map(cleanContributorName).join('、')||'著者情報なし')}${b.translators?' · 訳：'+esc(splitContributorNames(b.translators).map(cleanContributorName).join('、')):''}${b.pageCount?' · '+b.pageCount+'ページ':' · ページ数情報なし'}${b.isbn?' · ISBN '+esc(b.isbn):''}</small></span></button>`;
+    <span><b>${esc(b.title)}</b><small>${esc(splitContributorNames(b.authors).map(cleanContributorName).join('、')||'著者情報なし')}${b.translators?' · 訳：'+esc(splitContributorNames(b.translators).map(cleanContributorName).join('、')):''}${b.pageCount?' · '+b.pageCount+'ページ':' · ページ数情報なし'}${b.series?' · '+esc(b.series):b.publisher?' · '+esc(b.publisher):''}${b.isbn?' · ISBN '+esc(b.isbn):''}</small></span></button>`;
   }).join('');
 }
 function chooseLookupResult(i){
@@ -216,7 +216,7 @@ function mapGoogleBook(item){
   const isbn=ids.find(x=>x.type==='ISBN_13')?.identifier||ids.find(x=>x.type==='ISBN_10')?.identifier||'';
   const authors=(info.authors||[]).map(cleanContributorName).join('、');
   const image=info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||'';
-  return {title:info.title||'',authors,pageCount:info.pageCount||'',categories:info.categories||[],thumbnail:image.replace(/^http:/,'https:'),isbn};
+  return {title:info.title||'',authors,pageCount:info.pageCount||'',categories:info.categories||[],thumbnail:image.replace(/^http:/,'https:'),isbn,publisher:info.publisher||'',series:''};
 }
 async function googleBooksSearch(query,isbnMode=false){
   const param=isbnMode?'q=isbn:'+encodeURIComponent(query):'q=intitle:'+encodeURIComponent(query);
@@ -236,7 +236,9 @@ async function ndlSearchTitle(query){
     for(const value of extent){pageCount=extractPageCountFromText(value);if(pageCount)break;}
     const identifiers=xmlLocalTexts(item,'identifier');
     const isbn=identifiers.map(x=>x.replace(/[^0-9X]/gi,'')).find(x=>x.length===13||x.length===10)||'';
-    return {title,authors:creators.map(cleanContributorName).join('、'),pageCount,categories:xmlLocalTexts(item,'subject'),thumbnail:'',isbn};
+    const publisher=xmlLocalTexts(item,'publisher')[0]||'';
+    const series=xmlLocalTexts(item,'seriesTitle').concat(xmlLocalTexts(item,'series')).find(x=>x.includes('光文社古典新訳文庫'))||'';
+    return {title,authors:creators.map(cleanContributorName).join('、'),pageCount,categories:xmlLocalTexts(item,'subject'),thumbnail:'',isbn,publisher,series};
   }).filter(x=>x.title);
 }
 
@@ -270,11 +272,18 @@ function bookSearchScore(book,query){
 // Frequently used Japanese classics can be offered immediately, without waiting for an external API.
 function knownJapaneseTitleResults(query){
   const q=normalizeBookSearchText(query);
-  if(!(q.includes('ニコマコス倫理学')||(q.includes('ニコマコス')&&q.includes('倫理学'))))return [];
+  // A partial query such as「ニコマコス」must find the complete title.
+  // Also allow a search by publisher/series name for these verified editions.
+  const hits=['ニコマコス','倫理学','光文社古典新訳文庫','アリストテレス'].some(term=>q.includes(normalizeBookSearchText(term)));
+  if(!hits)return [];
   return [
-    {title:'ニコマコス倫理学（上）',authors:'アリストテレス',translators:'渡辺邦夫、立花幸司',pageCount:520,isbn:'9784334753221',categories:['哲学','倫理学'],thumbnail:''},
-    {title:'ニコマコス倫理学（下）',authors:'アリストテレス',translators:'渡辺邦夫、立花幸司',pageCount:560,isbn:'9784334753245',categories:['哲学','倫理学'],thumbnail:''}
-  ];
+    {title:'ニコマコス倫理学（上）',authors:'アリストテレス',translators:'渡辺邦夫、立花幸司',pageCount:520,isbn:'9784334753221',publisher:'光文社',series:'光文社古典新訳文庫',categories:['哲学','倫理学'],thumbnail:'https://data.kotensinyaku.jp/wp/uploads/20230731164604/cover221.png'},
+    {title:'ニコマコス倫理学（下）',authors:'アリストテレス',translators:'渡辺邦夫、立花幸司',pageCount:560,isbn:'9784334753245',publisher:'光文社',series:'光文社古典新訳文庫',categories:['哲学','倫理学'],thumbnail:'https://data.kotensinyaku.jp/wp/uploads/20230731164713/cover222.png'}
+  ].filter(book=>{
+    // For a broad author query, retain both volumes; for other partial queries,
+    // the normal title scoring below still ranks the matching volumes first.
+    return true;
+  });
 }
 let bookSearchSequence=0;
 async function searchBooks(){
@@ -321,7 +330,7 @@ function mergeSearchResults(records){
     let found=out.find(x=>(x.isbn&&item.isbn&&norm(x.isbn)===norm(item.isbn)) || (norm(x.title)===norm(item.title) &&
       (!x.authors||!item.authors||norm(x.authors)===norm(item.authors))));
     if(!found){out.push({...item});continue;}
-    for(const key of ['authors','translators','pageCount','thumbnail','isbn']){
+    for(const key of ['authors','translators','pageCount','thumbnail','isbn','publisher','series']){
       if((found[key]==null||found[key]==='')&&item[key])found[key]=item[key];
     }
     if(Array.isArray(item.categories))found.categories=[...new Set([...(found.categories||[]),...item.categories])];
@@ -375,7 +384,9 @@ function knownPublisherCover(isbn){
   const clean=String(isbn||'').replace(/[^0-9X]/gi,'').toUpperCase();
   // Official publisher cover for Schopenhauer, On Happiness (Kobunsha).
   const known={
-    '9784334753696':'https://data.kotensinyaku.jp/wp/uploads/20260128144145/cover268.png'
+    '9784334753696':'https://data.kotensinyaku.jp/wp/uploads/20260128144145/cover268.png',
+    '9784334753221':'https://data.kotensinyaku.jp/wp/uploads/20230731164604/cover221.png',
+    '9784334753245':'https://data.kotensinyaku.jp/wp/uploads/20230731164713/cover222.png'
   };
   return known[clean]||'';
 }
@@ -412,7 +423,7 @@ function mergeBookResults(records,isbn){
   if(!valid.length)return [];
   const base={...valid[0]};
   for(const item of valid.slice(1)){
-    for(const key of ['authors','translators','pageCount','categories','thumbnail','isbn']){
+    for(const key of ['authors','translators','pageCount','categories','thumbnail','isbn','publisher','series']){
       const current=base[key];const incoming=item[key];
       const empty=current==null||current===''||(Array.isArray(current)&&!current.length);
       if(empty&&incoming!=null&&incoming!=='')base[key]=incoming;
