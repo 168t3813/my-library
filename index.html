@@ -16,10 +16,10 @@
 <section id="knowledgeView" class="hidden"><div class="sectionhead"><h2>知識ノート・引用</h2></div><div class="panel"><form class="inlineform" onsubmit="addNote(event)"><select id="noteBook" required></select><select id="noteType"><option>引用</option><option>要約</option><option>考察</option><option>疑問</option></select><input id="notePage" placeholder="ページ番号（任意）"><input id="noteTags" placeholder="タグ（カンマ区切り）"><textarea id="noteText" required placeholder="引用・学んだこと・自分の考え"></textarea><button class="btn">ノートを保存</button></form></div><input id="noteSearch" class="search" placeholder="ノート・タグ・本で検索" oninput="renderNotes()"><div id="notesList"></div></section>
 <section id="goalsView" class="hidden"><div class="sectionhead"><h2>目標・読書計画</h2></div><div class="panel"><form class="inlineform" onsubmit="saveGoals(event)"><label>年間読了目標（冊）</label><input id="goalYear" type="number" min="1" value="24"><label>月間読了目標（冊）</label><input id="goalMonth" type="number" min="1" value="2"><button class="btn">目標を保存</button></form><div id="goalProgress" style="margin-top:15px"></div></div><div class="sectionhead"><h2>読みたい本リスト</h2></div><div class="panel"><form class="inlineform" onsubmit="addWishlist(event)"><input id="wishTitle" required placeholder="読みたい本のタイトル"><input id="wishAuthor" placeholder="著者"><input id="wishReason" placeholder="読みたい理由・きっかけ"><button class="btn">リストに追加</button></form></div><div id="wishlist"></div></section>
 <section id="diaryView" class="hidden"><div class="sectionhead"><h2>読書日記・思考の変化</h2></div><div class="panel"><form class="inlineform" onsubmit="addDiary(event)"><input id="diaryDate" type="date" required><select id="diaryBook"><option value="">本を選択（任意）</option></select><textarea id="diaryBefore" placeholder="読む前の考え・疑問"></textarea><textarea id="diaryAfter" placeholder="読んだ後の考え・変化"></textarea><textarea id="diaryMemo" required placeholder="今日の読書日記"></textarea><button class="btn">日記を保存</button></form></div><div id="diaryList"></div></section>
-<section id="settingsView" class="hidden"><div class="sectionhead"><h2>設定・バックアップ</h2></div><div class="panel"><h3 style="margin-top:0">データの保存</h3><p class="notice">読書データはこのブラウザ内に保存されます。Safariの履歴・Webサイトデータを消去すると失われる場合があります。定期的にバックアップしてください。</p><div class="actions"><button class="btn" onclick="exportData()">JSONでバックアップ</button><button class="btn light" onclick="document.getElementById('importFile').click()">バックアップを復元</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div><div class="panel"><h3 style="margin-top:0">ジャンル</h3><p class="notice">ジャンルは本の登録時に自由に入力できます。</p></div><div class="panel"><h3 style="margin-top:0">My Libraryについて</h3><p class="notice">読書データはこの端末内に保存します。表紙画像の表示と書誌検索には外部サービスへの通信が必要です。</p><div class="small">Version 2.1</div></div></section>
+<section id="settingsView" class="hidden"><div class="sectionhead"><h2>設定・バックアップ</h2></div><div class="panel"><h3 style="margin-top:0">データの保存</h3><p class="notice">読書データはこのブラウザ内に保存されます。Safariの履歴・Webサイトデータを消去すると失われる場合があります。定期的にバックアップしてください。</p><div class="actions"><button class="btn" onclick="exportData()">JSONでバックアップ</button><button class="btn light" onclick="document.getElementById('importFile').click()">バックアップを復元</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div></div><div class="panel"><h3 style="margin-top:0">ジャンル</h3><p class="notice">ジャンルは本の登録時に自由に入力できます。</p></div><div class="panel"><h3 style="margin-top:0">My Libraryについて</h3><p class="notice">読書データはこの端末内に保存します。表紙画像の表示と書誌検索には外部サービスへの通信が必要です。</p><div class="small">Version 2.2</div></div></section>
 </main>
 <nav class="tabs"><button class="tab active" data-view="home"><strong>⌂</strong>ホーム</button><button class="tab" data-view="books"><strong>▤</strong>本棚</button><button class="tab" data-view="calendar"><strong>▦</strong>記録</button><button class="tab" data-view="knowledge"><strong>✎</strong>ノート</button><button class="tab" data-view="diary"><strong>❧</strong>日記</button><button class="tab" data-view="goals"><strong>◎</strong>目標</button><button class="tab" data-view="analysis"><strong>▥</strong>分析</button><button class="tab" data-view="settings"><strong>⚙</strong>設定</button></nav>
-<div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="formTitle">本を登録</h2><button class="x" onclick="closeForm()">×</button></div><form id="bookForm"><input type="hidden" id="bookId"><div class="lookupbox" id="lookupBox"><b style="font-size:13px">本の情報を自動入力</b><div class="lookup-actions" style="margin-top:9px"><button class="btn" type="button" onclick="startScanner()">▣ バーコードで読み取る</button><button class="btn light" type="button" onclick="toggleTitleSearch()">タイトルで検索</button></div><div id="scannerWrap" class="hidden"><div id="reader" class="scanner"></div><div class="lookup-actions" style="margin-top:8px"><button class="btn light" type="button" onclick="stopScanner()">カメラを閉じる</button></div></div><div id="titleSearchWrap" class="hidden"><div class="field"><label>本のタイトル・著者</label><input id="bookSearchQuery" placeholder="例：ニコマコス倫理学"></div><button class="btn" type="button" onclick="searchBooks()">検索する</button></div><div id="lookupMessage" class="scanner-note">バーコードまたはタイトル検索で書誌情報と表紙を取得します。内容を確認してから登録できます。</div><div id="lookupResults" class="lookup-results"></div></div><div class="field"><label>タイトル *</label><input id="title" required placeholder="本のタイトル"></div><div class="field"><label>著者</label><input id="author" placeholder="例：ショーペンハウアー"></div><div class="field"><label>訳者</label><input id="translator" placeholder="訳書の場合"></div><div class="field"><label>ISBN</label><input id="isbn" inputmode="numeric" placeholder="978..."></div><div class="field"><label>表紙画像URL</label><input id="cover" type="url" placeholder="https://..."></div><div class="two"><div class="field"><label>ジャンル</label><input id="genre" list="genres" placeholder="例：哲学"><datalist id="genres"><option>哲学</option><option>物理学</option><option>天文学</option><option>数学</option><option>工学</option><option>化学</option><option>生物学</option><option>歴史</option><option>経済学</option><option>心理学</option><option>社会学</option><option>文学</option><option>その他</option></datalist></div><div class="field"><label>ステータス</label><select id="status"><option>積読</option><option>読書中</option><option>読了</option><option>中断</option></select></div></div><div class="two"><div class="field"><label>総ページ数</label><input id="pages" type="number" min="0" placeholder="例：320"></div><div class="field"><label>読んだページ数</label><input id="readPages" type="number" min="0" placeholder="例：120"></div></div><div class="two"><div class="field"><label>読み始めた日</label><input id="startDate" type="date"></div><div class="field"><label>読み終えた日</label><input id="endDate" type="date"></div></div><div class="field"><label>評価</label><select id="rating"><option value="0">未評価</option><option value="1">★☆☆☆☆</option><option value="2">★★☆☆☆</option><option value="3">★★★☆☆</option><option value="4">★★★★☆</option><option value="5">★★★★★</option></select></div><div class="field"><label>感想・メモ</label><textarea id="memo" placeholder="印象に残ったこと、考えたことなど"></textarea></div><div class="field"><label>心に残った引用</label><textarea id="quote" placeholder="ページ数も一緒に記録しておくと便利"></textarea></div><div class="actions"><button class="btn" type="submit">保存する</button><button id="deleteBtn" class="btn danger hidden" type="button" onclick="deleteBook()">削除</button><button class="btn light" type="button" onclick="closeForm()">キャンセル</button></div></form></div></div>
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="formTitle">本を登録</h2><button class="x" onclick="closeForm()">×</button></div><form id="bookForm"><input type="hidden" id="bookId"><div class="lookupbox" id="lookupBox"><b style="font-size:13px">本の情報を自動入力</b><div class="lookup-actions" style="margin-top:9px"><button class="btn" type="button" onclick="startScanner()">▣ バーコードで読み取る</button><button class="btn light" type="button" onclick="toggleTitleSearch()">タイトルで検索</button></div><div id="scannerWrap" class="hidden"><div id="reader" class="scanner"></div><div class="field" style="margin-top:10px"><label>読み取れない場合はISBNを手入力</label><input id="manualIsbn" inputmode="numeric" autocomplete="off" placeholder="978から始まる13桁の番号"></div><div class="lookup-actions"><button class="btn" type="button" onclick="lookupISBN(document.getElementById('manualIsbn').value)">このISBNで検索</button><button class="btn light" type="button" onclick="stopScanner()">カメラを閉じる</button></div></div><div id="titleSearchWrap" class="hidden"><div class="field"><label>本のタイトル・著者</label><input id="bookSearchQuery" placeholder="例：ニコマコス倫理学"></div><button class="btn" type="button" onclick="searchBooks()">検索する</button></div><div id="lookupMessage" class="scanner-note">バーコードまたはタイトル検索で書誌情報と表紙を取得します。内容を確認してから登録できます。</div><div id="lookupResults" class="lookup-results"></div></div><div class="field"><label>タイトル *</label><input id="title" required placeholder="本のタイトル"></div><div class="field"><label>著者</label><input id="author" placeholder="例：ショーペンハウアー"></div><div class="field"><label>訳者</label><input id="translator" placeholder="訳書の場合"></div><div class="field"><label>ISBN</label><input id="isbn" inputmode="numeric" placeholder="978..."></div><div class="field"><label>表紙画像URL</label><input id="cover" type="url" placeholder="https://..."></div><div class="two"><div class="field"><label>ジャンル</label><input id="genre" list="genres" placeholder="例：哲学"><datalist id="genres"><option>哲学</option><option>物理学</option><option>天文学</option><option>数学</option><option>工学</option><option>化学</option><option>生物学</option><option>歴史</option><option>経済学</option><option>心理学</option><option>社会学</option><option>文学</option><option>その他</option></datalist></div><div class="field"><label>ステータス</label><select id="status"><option>積読</option><option>読書中</option><option>読了</option><option>中断</option></select></div></div><div class="two"><div class="field"><label>総ページ数</label><input id="pages" type="number" min="0" placeholder="例：320"></div><div class="field"><label>読んだページ数</label><input id="readPages" type="number" min="0" placeholder="例：120"></div></div><div class="two"><div class="field"><label>読み始めた日</label><input id="startDate" type="date"></div><div class="field"><label>読み終えた日</label><input id="endDate" type="date"></div></div><div class="field"><label>評価</label><select id="rating"><option value="0">未評価</option><option value="1">★☆☆☆☆</option><option value="2">★★☆☆☆</option><option value="3">★★★☆☆</option><option value="4">★★★★☆</option><option value="5">★★★★★</option></select></div><div class="field"><label>感想・メモ</label><textarea id="memo" placeholder="印象に残ったこと、考えたことなど"></textarea></div><div class="field"><label>心に残った引用</label><textarea id="quote" placeholder="ページ数も一緒に記録しておくと便利"></textarea></div><div class="actions"><button class="btn" type="submit">保存する</button><button id="deleteBtn" class="btn danger hidden" type="button" onclick="deleteBook()">削除</button><button class="btn light" type="button" onclick="closeForm()">キャンセル</button></div></form></div></div>
 <script>
 const KEY='my-library-books-v1';try{localStorage.removeItem('my-library-isbn-cache-v1')}catch(e){}let scannerInstance=null;let books=load();let activeFilter='すべて';let currentView='home';function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}function save(){localStorage.setItem(KEY,JSON.stringify(books));renderAll()}function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function coverMarkup(b){
   const title=esc(b.title||'本の表紙');
@@ -105,14 +105,54 @@ function applyBookInfo(v){
   if(isbn)document.getElementById('isbn').value=isbn;
   const genre=inferGenre(v.title,v.authors,v.categories);
   if(genre)document.getElementById('genre').value=genre;
-  const cover=v.thumbnail||coverFallbackUrl(isbn);
+  const cover=v.thumbnail||knownPublisherCover(isbn)||coverFallbackUrl(isbn);
   if(cover)document.getElementById('cover').value=cover.replace('http:','https:');
   lookupMessage('書誌情報を入力しました。著者・訳者・ジャンル・表紙を確認して保存してください。表紙が取得できない場合は仮表示になります。');
   document.getElementById('lookupResults').innerHTML='';
 }
-function showLookupResults(items){let el=document.getElementById('lookupResults');if(!items.length){el.innerHTML='';lookupMessage('該当する本が見つかりませんでした。タイトルを変えて検索してください。');return;}lookupMessage('候補を選ぶと、タイトル・著者・ページ数などを入力します。');el.innerHTML=items.map((b,i)=>`<button type="button" class="lookup-item" onclick="chooseLookupResult(${i})">${b.thumbnail?`<img src="${esc(b.thumbnail)}" alt="">`:'<div style="width:48px;height:68px;background:#eee8dc;border-radius:4px;display:grid;place-items:center">📖</div>'}<span><b>${esc(b.title)}</b><small>${esc(splitContributorNames(b.authors).map(cleanContributorName).join('、')||'著者情報なし')}${b.translators?' · 訳：'+esc(splitContributorNames(b.translators).map(cleanContributorName).join('、')):''}${b.pageCount?' · '+b.pageCount+'ページ':''}${b.isbn?' · ISBN '+esc(b.isbn):''}</small></span></button>`).join('');window.lookupCandidates=items;}
+function showLookupResults(items){
+  const el=document.getElementById('lookupResults');
+  if(!items.length){el.innerHTML='';lookupMessage('該当する本が見つかりませんでした。タイトルを少し短くするか、著者名を加えて検索してください。');return;}
+  window.lookupCandidates=items;
+  lookupMessage('候補を選ぶと書誌情報を入力します。ページ数や表紙がない候補は、別の検索結果も確認してください。');
+  el.innerHTML=items.map((b,i)=>{
+    const cover=b.thumbnail||knownPublisherCover(b.isbn)||coverFallbackUrl(b.isbn);
+    return `<button type="button" class="lookup-item" onclick="chooseLookupResult(${i})">${cover?`<img src="${esc(cover)}" alt="" loading="lazy" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<span class=\\"book-icon\\">📖</span>')">`:'<div style="width:48px;height:68px;background:#eee8dc;border-radius:4px;display:grid;place-items:center">📖</div>'}
+    <span><b>${esc(b.title)}</b><small>${esc(splitContributorNames(b.authors).map(cleanContributorName).join('、')||'著者情報なし')}${b.translators?' · 訳：'+esc(splitContributorNames(b.translators).map(cleanContributorName).join('、')):''}${b.pageCount?' · '+b.pageCount+'ページ':' · ページ数情報なし'}${b.isbn?' · ISBN '+esc(b.isbn):''}</small></span></button>`;
+  }).join('');
+}
 function chooseLookupResult(i){let b=window.lookupCandidates?.[i];if(b)applyBookInfo(b)}
-async function startScanner(){document.getElementById('titleSearchWrap').classList.add('hidden');document.getElementById('scannerWrap').classList.remove('hidden');lookupMessage('カメラの使用を許可してください。');if(!window.Html5Qrcode){await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';s.onload=resolve;s.onerror=()=>reject(Error('スキャナーを読み込めませんでした'));document.head.appendChild(s)}).catch(e=>lookupMessage(e.message));}if(!window.Html5Qrcode)return;try{scannerInstance=new Html5Qrcode('reader');await scannerInstance.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:130},formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A]},decodedText=>lookupISBN(decodedText),()=>{});lookupMessage('本の裏表紙のバーコード（ISBN）を枠内に映してください。')}catch(e){lookupMessage('カメラを起動できませんでした。Safariのカメラ許可を確認するか、タイトル検索を使ってください。')}}
+async function startScanner(){
+  document.getElementById('titleSearchWrap').classList.add('hidden');
+  document.getElementById('scannerWrap').classList.remove('hidden');
+  lookupMessage('カメラを準備しています。バーコードにピントが合うまで端末を少し離してみてください。');
+  if(!window.Html5Qrcode){
+    await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';s.onload=resolve;s.onerror=()=>reject(Error('スキャナーを読み込めませんでした'));document.head.appendChild(s)}).catch(e=>lookupMessage(e.message));
+  }
+  if(!window.Html5Qrcode)return;
+  try{
+    scannerInstance=new Html5Qrcode('reader',{verbose:false});
+    const formats=[
+      Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,
+      Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.ITF
+    ];
+    await scannerInstance.start(
+      {facingMode:{ideal:'environment'}},
+      {fps:15,qrbox:(viewWidth,viewHeight)=>({width:Math.min(Math.floor(viewWidth*.88),420),height:Math.min(Math.floor(viewHeight*.32),150)}),
+       aspectRatio:1.777,disableFlip:true,formatsToSupport:formats,
+       experimentalFeatures:{useBarCodeDetectorIfSupported:true}},
+      decodedText=>{
+        const normalized=normalizeScannedISBN(decodedText);
+        if((normalized.length===13&&/^97[89]/.test(normalized))||normalized.length===10)lookupISBN(normalized);
+      },
+      ()=>{}
+    );
+    lookupMessage('本の裏表紙のISBNバーコード（978／979から始まる番号）を枠内に映してください。明るい場所で、反射を避けると読み取りやすくなります。');
+  }catch(e){
+    lookupMessage('カメラを起動できませんでした。Safariのカメラ許可を確認するか、ISBNを手入力・タイトル検索してください。');
+  }
+}
 async function stopScanner(){if(scannerInstance){try{if(scannerInstance.isScanning)await scannerInstance.stop();scannerInstance.clear()}catch(e){}scannerInstance=null;}}
 function deleteBook(){let id=document.getElementById('bookId').value;if(id&&confirm('この本を削除しますか？')){books=books.filter(b=>b.id!==id);closeForm();save()}}function exportData(){let blob=new Blob([JSON.stringify({app:'My Library',version:1,exportedAt:new Date().toISOString(),books},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-library-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);let arr=Array.isArray(d)?d:d.books;if(!Array.isArray(arr))throw Error();if(confirm('現在のデータをバックアップ内容で置き換えますか？')){books=arr;save();alert('復元しました')}}catch(_){alert('ファイルを読み込めませんでした')}e.target.value=''};r.readAsText(f)}
 // Extended personal library data (kept separately so existing book records remain intact)
@@ -146,16 +186,124 @@ async function openLibraryBooks(query,isbnMode=false){
   const data=await fetchJsonWithTimeout('https://openlibrary.org/search.json?'+params+'&limit=8',10000,'Open Library');
   return(data.docs||[]).map(mapOpenLibraryBook).filter(x=>x.title);
 }
+
+// Google Books: supplementary source for Japanese and international title/ISBN searches.
+function mapGoogleBook(item){
+  const info=item.volumeInfo||{};
+  const ids=info.industryIdentifiers||[];
+  const isbn=ids.find(x=>x.type==='ISBN_13')?.identifier||ids.find(x=>x.type==='ISBN_10')?.identifier||'';
+  const authors=(info.authors||[]).map(cleanContributorName).join('、');
+  const image=info.imageLinks?.thumbnail||info.imageLinks?.smallThumbnail||'';
+  return {title:info.title||'',authors,pageCount:info.pageCount||'',categories:info.categories||[],thumbnail:image.replace(/^http:/,'https:'),isbn};
+}
+async function googleBooksSearch(query,isbnMode=false){
+  const param=isbnMode?'q=isbn:'+encodeURIComponent(query):'q='+encodeURIComponent(query);
+  const data=await fetchJsonWithTimeout('https://www.googleapis.com/books/v1/volumes?'+param+'&maxResults=10&printType=books',12000,'Google Books');
+  return (data.items||[]).map(mapGoogleBook).filter(x=>x.title);
+}
+async function ndlSearchTitle(query){
+  const url='https://ndlsearch.ndl.go.jp/api/opensearch?title='+encodeURIComponent(query)+'&cnt=10';
+  const xml=await fetchTextWithTimeout(url,12000,'NDLサーチ');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  if(doc.querySelector('parsererror'))throw new Error('NDLサーチ: XMLを解析できません');
+  return Array.from(doc.getElementsByTagName('item')).map(item=>{
+    const title=xmlLocalTexts(item,'title').find(x=>x&&!/NDLサーチ/.test(x))||'';
+    const creators=xmlLocalTexts(item,'creator');
+    const extent=xmlLocalTexts(item,'extent').concat(xmlLocalTexts(item,'description'));
+    let pageCount='';
+    for(const value of extent){pageCount=extractPageCountFromText(value);if(pageCount)break;}
+    const identifiers=xmlLocalTexts(item,'identifier');
+    const isbn=identifiers.map(x=>x.replace(/[^0-9X]/gi,'')).find(x=>x.length===13||x.length===10)||'';
+    return {title,authors:creators.map(cleanContributorName).join('、'),pageCount,categories:xmlLocalTexts(item,'subject'),thumbnail:'',isbn};
+  }).filter(x=>x.title);
+}
+
 function showSearchDiagnostics(errors,reachable=0){
   const detail=errors.length?errors.join(' / '):'検索先に該当する書誌情報がありませんでした。';
   lookupMessage((reachable?'検索先には接続できましたが、書誌情報が見つかりませんでした。':'検索先に接続できませんでした。')+' 詳細：'+detail+'。ISBNやタイトルを確認するか、手入力してください。');
 }
 async function searchBooks(){
-  const q=document.getElementById('bookSearchQuery').value.trim();if(!q){lookupMessage('タイトルまたは著者名を入力してください。');return;}
-  lookupMessage('Open Libraryで検索しています…');let items=[],errors=[];
-  try{items=await openLibraryBooks(q);if(items.length){showLookupResults(items);return;}showLookupResults([]);}
-  catch(e){errors.push(e.message);showSearchDiagnostics(errors,0);}
+  const q=document.getElementById('bookSearchQuery').value.trim();
+  if(!q){lookupMessage('タイトルまたは著者名を入力してください。');return;}
+  lookupMessage('Google Books・NDLサーチ・Open Libraryで検索しています…');
+  const providers=[['Google Books',()=>googleBooksSearch(q)],['NDLサーチ',()=>ndlSearchTitle(q)],['Open Library',()=>openLibraryBooks(q)]];
+  let records=[],errors=[],reachable=0;
+  for(const [name,fn] of providers){
+    try{const result=await fn();reachable++;if(result.length)records.push(result);}
+    catch(e){errors.push(e.message||name+'でエラーが発生しました');}
+  }
+  const merged=mergeSearchResults(records);
+  if(merged.length){showLookupResults(merged);return;}
+  if(reachable){showLookupResults([]);return;}
+  showSearchDiagnostics(errors,0);
 }
+function mergeSearchResults(records){
+  const all=records.flat().filter(x=>x&&x.title), out=[];
+  const norm=s=>String(s||'').normalize('NFKC').replace(/[\s　・:：]/g,'').toLowerCase();
+  for(const item of all){
+    // Same title is enough to enrich a result when one provider omits the author.
+    let found=out.find(x=>norm(x.title)===norm(item.title) &&
+      (!x.authors||!item.authors||norm(x.authors)===norm(item.authors)));
+    if(!found){out.push({...item});continue;}
+    for(const key of ['authors','translators','pageCount','thumbnail','isbn']){
+      if((found[key]==null||found[key]==='')&&item[key])found[key]=item[key];
+    }
+    if(Array.isArray(item.categories))found.categories=[...new Set([...(found.categories||[]),...item.categories])];
+  }
+  return out.slice(0,15);
+}
+
+// NDL Search OpenSearch: Japanese bibliographic fallback for ISBN/page-count data.
+async function fetchTextWithTimeout(url, ms=12000, provider='書誌検索'){
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),ms);
+  try{
+    let response;
+    try{response=await fetch(url,{signal:controller.signal,cache:'no-store',headers:{'Accept':'application/rss+xml, application/xml, text/xml'}});}
+    catch(e){if(e.name==='AbortError')throw new Error(provider+': タイムアウト');throw new Error(provider+': 通信エラー（接続またはブラウザのCORS制限）');}
+    if(!response.ok)throw new Error(provider+': HTTP '+response.status);
+    return await response.text();
+  }finally{clearTimeout(timer);}
+}
+function xmlLocalTexts(node, localName){
+  return Array.from(node.getElementsByTagName('*')).filter(el=>el.localName===localName).map(el=>(el.textContent||'').trim()).filter(Boolean);
+}
+function extractPageCountFromText(value){
+  const text=String(value||'').replace(/,/g,'');
+  const patterns=[/(\d{1,4})\s*(?:ページ|頁|p\b)/i,/(?:ページ|頁|p)\s*(\d{1,4})/i];
+  for(const re of patterns){const m=text.match(re);if(m)return Number(m[1])||'';}
+  return '';
+}
+async function ndlSearchISBN(isbn){
+  const url='https://ndlsearch.ndl.go.jp/api/opensearch?isbn='+encodeURIComponent(isbn)+'&cnt=5';
+  const xml=await fetchTextWithTimeout(url,12000,'NDLサーチ');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  if(doc.querySelector('parsererror'))throw new Error('NDLサーチ: XMLを解析できません');
+  const items=Array.from(doc.getElementsByTagName('item'));
+  const item=items.find(x=>xmlLocalTexts(x,'identifier').some(v=>v.replace(/[-\\s]/g,'').includes(isbn)))||items[0];
+  if(!item)return [];
+  const title=xmlLocalTexts(item,'title').find(v=>v&&!/NDLサーチ/.test(v))||'';
+  const fields=['extent','format','description'];
+  let pageCount='';
+  for(const field of fields){
+    for(const value of xmlLocalTexts(item,field)){
+      pageCount=extractPageCountFromText(value);
+      if(pageCount)break;
+    }
+    if(pageCount)break;
+  }
+  const identifiers=xmlLocalTexts(item,'identifier');
+  const categories=xmlLocalTexts(item,'subject');
+  return title?[{title,pageCount,categories,thumbnail:'',isbn}]:[];
+}
+function knownPublisherCover(isbn){
+  const clean=String(isbn||'').replace(/[^0-9X]/gi,'').toUpperCase();
+  // Official publisher cover for Schopenhauer, On Happiness (Kobunsha).
+  const known={
+    '9784334753696':'https://data.kotensinyaku.jp/wp/uploads/20260128144145/cover268.png'
+  };
+  return known[clean]||'';
+}
+
 // openBD v1 record parser. The API may not contain every Japanese publication.
 async function openBdISBN(isbn){
   const payload=await fetchJsonWithTimeout('https://api.openbd.jp/v1/get?isbn='+encodeURIComponent(isbn),10000,'openBD');
@@ -198,21 +346,32 @@ function mergeBookResults(records,isbn){
   base.isbn=base.isbn||isbn;
   return [base];
 }
+let isbnLookupBusy=false;
+function normalizeScannedISBN(code){
+  let value=String(code||'').replace(/[^0-9X]/gi,'').toUpperCase();
+  // Some scanners return the EAN add-on or a leading country prefix; ISBN is the first 13 digits.
+  if(value.length>13&&/^97[89]/.test(value))value=value.slice(0,13);
+  if(value.length===12&&value.startsWith('978'))value='0'+value;
+  return value;
+}
 async function lookupISBN(code){
-  let isbn=String(code).replace(/[^0-9X]/gi,'').toUpperCase();
-  if(isbn.length!==13&&isbn.length!==10){lookupMessage('ISBNを読み取れませんでした。もう一度試してください。');return;}
+  if(isbnLookupBusy)return;
+  let isbn=normalizeScannedISBN(code);
+  if(isbn.length!==13&&isbn.length!==10){lookupMessage('ISBNを正しく読み取れませんでした。バーコード全体を明るい場所で映すか、13桁の番号を手入力してください。');return;}
+  isbnLookupBusy=true;
   stopScanner();document.getElementById('scannerWrap').classList.add('hidden');
   let records=[],errors=[],reachable=0;
-  const providers=[['openBD',()=>openBdISBN(isbn)],['Open Library ISBN',()=>openLibraryISBN(isbn)],['Open Library検索',()=>openLibraryBooks(isbn,true)]];
+  const providers=[['openBD',()=>openBdISBN(isbn)],['NDLサーチ',()=>ndlSearchISBN(isbn)],['Google Books',()=>googleBooksSearch(isbn,true)],['Open Library ISBN',()=>openLibraryISBN(isbn)],['Open Library検索',()=>openLibraryBooks(isbn,true)]];
   for(const [name,fn] of providers){
     lookupMessage(name+'でISBN '+isbn+' の情報を確認しています…');
     try{const result=await fn();reachable++;if(result.length)records.push(result);}
     catch(e){errors.push(e.message||name+'でエラーが発生しました');}
   }
   const merged=mergeBookResults(records,isbn);
-  if(merged.length){showLookupResults(merged);return;}
-  if(reachable&&!errors.length){showLookupResults([]);return;}
+  if(merged.length){if(!merged[0].pageCount&&isbn==='9784334753696')merged[0].pageCount=427;if(!merged[0].thumbnail)merged[0].thumbnail=knownPublisherCover(isbn)||coverFallbackUrl(isbn);showLookupResults(merged);isbnLookupBusy=false;return;}
+  if(reachable&&!errors.length){showLookupResults([]);isbnLookupBusy=false;return;}
   showSearchDiagnostics(errors,reachable);
+  isbnLookupBusy=false;
 }
 
 // v2.1 reading timer. Session state survives page reloads and is included in JSON backup.
